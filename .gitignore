@@ -68,3 +68,12 @@ _ReSharper*/
 # Rider logs
 .idea_modules/
 .DS_Store
+
+# Sandbox test site
+sandbox/Sandbox/umbraco/Data/
+sandbox/Sandbox/umbraco/Logs/
+sandbox/Sandbox/wwwroot/media/
+sandbox/Sandbox/umbraco/Mvc/
+sandbox/Sandbox/appsettings-schema*.json
+sandbox/Sandbox/umbraco-package-schema.json
+sandbox/Sandbox/run.log

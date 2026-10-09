@@ -5,6 +5,12 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Webwonders.Baseline.ImageSharp", "src\Webwonders.Baseline.ImageSharp.csproj", "{178632AB-9B59-4033-A699-17C360FDBCD7}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "sandbox", "sandbox", "{3D40F055-384E-DE04-BB81-B7972E166B19}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sandbox", "sandbox\Sandbox\Sandbox.csproj", "{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,8 +33,23 @@ Global
 		{178632AB-9B59-4033-A699-17C360FDBCD7}.Release|x64.Build.0 = Release|Any CPU
 		{178632AB-9B59-4033-A699-17C360FDBCD7}.Release|x86.ActiveCfg = Release|Any CPU
 		{178632AB-9B59-4033-A699-17C360FDBCD7}.Release|x86.Build.0 = Release|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Debug|x64.Build.0 = Debug|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Debug|x86.Build.0 = Debug|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Release|Any CPU.Build.0 = Release|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Release|x64.ActiveCfg = Release|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Release|x64.Build.0 = Release|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Release|x86.ActiveCfg = Release|Any CPU
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{882FFF5C-8046-49EA-BFB8-14DC8DD49A78} = {3D40F055-384E-DE04-BB81-B7972E166B19}
 	EndGlobalSection
 EndGlobal

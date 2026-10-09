@@ -11,7 +11,9 @@ namespace Webwonders.Baseline.ImageSharp.Configuration;
 public class ImageSharpOptions : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
-        => builder.Services.Configure<ImageSharpMiddlewareOptions>(options =>
+        {
+        builder.Services.AddTransient<Microsoft.AspNetCore.Hosting.IStartupFilter, WebpAcceptMiddlewareStartupFilter>();
+        builder.Services.Configure<ImageSharpMiddlewareOptions>(options =>
         {
             // Capture existing task to not overwrite it
             var onParseCommandsAsync = options.OnParseCommandsAsync;
@@ -21,16 +23,21 @@ public class ImageSharpOptions : IComposer
 
                 await onParseCommandsAsync(imageCommandContext);
 
+                // With an HMAC secret set (Umbraco 17+), ImageSharp.Web 400s unsigned requests that gain commands here.
+                // Those are handled earlier by WebpAcceptMiddleware, which adds the commands together with a valid token.
+                var canAddCommands = options.HMACSecretKey.Length == 0 || imageCommandContext.Commands.Count > 0;
                 var isWebp = false;
                 var excludeItem = false;
 
                 var path = imageCommandContext.Context.Request.Path.ToString();
                 isWebp = path.EndsWith("webp");
 
+                var isMediaLibraryImage = path.StartsWith("/media/", StringComparison.OrdinalIgnoreCase);
+                
                 var noFormat = imageCommandContext.Context.Request.Query.ContainsKey("noformat")
                     || (imageCommandContext.Context.Request.Query.TryGetValue("format", out var fv) && fv == "noformat");
 
-                if (!isWebp && imageCommandContext.Context.Request.GetTypedHeaders().Accept.Any(aValue => aValue.MediaType.Value == "image/webp"))
+                if (canAddCommands && isMediaLibraryImage && !isWebp && imageCommandContext.Context.Request.GetTypedHeaders().Accept.Any(aValue => aValue.MediaType.Value == "image/webp"))
                 {
                     if (!imageCommandContext.Commands.Contains("webp")
                         && !noFormat
@@ -52,6 +59,7 @@ public class ImageSharpOptions : IComposer
                         {
                             imageCommandContext.Context.Response.Headers.Append("Vary", "Accept");
                         }
+
                     }
                 }
 
@@ -72,4 +80,5 @@ public class ImageSharpOptions : IComposer
                 // Custom logic after
             };
         });
+    }
 }
