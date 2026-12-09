@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -57,15 +58,18 @@ public class WebpAcceptMiddlewareStartupFilter : IStartupFilter
             return;
         }
 
+        var quality = context.RequestServices.GetRequiredService<IOptions<WebpSettings>>().Value.WebpQuality
+            .ToString(CultureInfo.InvariantCulture);
+
         var query = QueryString.Create(new[]
         {
             new KeyValuePair<string, string?>("format", "webp"),
-            new KeyValuePair<string, string?>("quality", "80"),
+            new KeyValuePair<string, string?>("quality", quality),
         });
 
         var token = authorization.ComputeHMAC(request.Host, request.PathBase + request.Path, query, CommandHandling.Sanitize);
         request.QueryString = request.QueryString.Add(HMACUtilities.TokenCommand, token ?? string.Empty)
-            .Add("format", "webp").Add("quality", "80");
+            .Add("format", "webp").Add("quality", quality);
 
         context.Response.Headers.Append("Vary", "Accept");
     }

@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Globalization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using SixLabors.ImageSharp.Web.Middleware;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
@@ -13,7 +15,8 @@ public class ImageSharpOptions : IComposer
     public void Compose(IUmbracoBuilder builder)
         {
         builder.Services.AddTransient<Microsoft.AspNetCore.Hosting.IStartupFilter, WebpAcceptMiddlewareStartupFilter>();
-        builder.Services.Configure<ImageSharpMiddlewareOptions>(options =>
+        builder.Services.AddOptions<WebpSettings>().Bind(builder.Config.GetSection(WebpSettings.ConfigurationName));
+        builder.Services.AddOptions<ImageSharpMiddlewareOptions>().Configure<IOptions<WebpSettings>>((options, webpSettings) =>
         {
             // Capture existing task to not overwrite it
             var onParseCommandsAsync = options.OnParseCommandsAsync;
@@ -39,8 +42,7 @@ public class ImageSharpOptions : IComposer
 
                 if (canAddCommands && isMediaLibraryImage && !isWebp && imageCommandContext.Context.Request.GetTypedHeaders().Accept.Any(aValue => aValue.MediaType.Value == "image/webp"))
                 {
-                    if (!imageCommandContext.Commands.Contains("webp")
-                        && !noFormat
+                    if (!noFormat
                         && (path.EndsWith("png") || path.EndsWith("jpg") || path.EndsWith("jpeg")))
                     {
                         imageCommandContext.Commands.Remove("format");
@@ -48,7 +50,7 @@ public class ImageSharpOptions : IComposer
 
                         if (imageCommandContext.Commands.Contains("quality") == false)
                         {
-                            imageCommandContext.Commands.Add("quality", "80");
+                            imageCommandContext.Commands.Add("quality", webpSettings.Value.WebpQuality.ToString(CultureInfo.InvariantCulture));
                         }
 
                         if (imageCommandContext.Context.Response.Headers.ContainsKey("Vary"))
@@ -74,6 +76,17 @@ public class ImageSharpOptions : IComposer
                 if (doesntWantFormat)
                 {
                     imageCommandContext.Commands.Remove("format");
+                }
+
+                // ImageSharp.Web runs commands in order: a quality before the format is applied to the source encoder,
+                // and the webp encoder then falls back to its default quality.
+                if (imageCommandContext.Commands.TryGetValue("format", out var format)
+                    && format == "webp"
+                    && imageCommandContext.Commands.TryGetValue("quality", out var quality)
+                    && imageCommandContext.Commands.IndexOf("quality") < imageCommandContext.Commands.IndexOf("format"))
+                {
+                    imageCommandContext.Commands.Remove("quality");
+                    imageCommandContext.Commands.Add("quality", quality);
                 }
 
 
